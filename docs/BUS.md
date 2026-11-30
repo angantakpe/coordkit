@@ -42,7 +42,7 @@ by `prune_dead()` if the owning heartbeat goes hard-stale, so a crashed
 session can't leave a phantom "still running" record behind. It's what powers
 the SUBAGENTS lines in `/bus` (§7) and the same-type heads-up described there.
 
-`host` is adapter identity (`claude-code`, `codex`, or `cli`). It is
+`host` is adapter identity (`claude-code`, `codex`, `agy`, or `cli`). It is
 included in session, collision, guard-attribution, and subagent messages so an
 operator can tell which runtime owns a claim. Pre-5.0 heartbeat files without
 the field render as `unknown`.
@@ -110,20 +110,19 @@ the warning when a colliding edit is attempted again.
 
 ## 4. Messaging
 
-`msg <all|sid8|branch:name> "<text>"` drops a timestamped line into the
-target session(s)' `inbox/<sid>/*.msg`, delivered as injected context at their
-next `SessionStart` or `UserPromptSubmit`, then deleted. The logical message
-envelope is defined in `plugins/coordkit/protocol/message.schema.json`; the inbox file
-is the delivery medium, not the protocol itself. Delivery is capped per hook
-(`max_messages = 2` by default); excess message files stay queued rather than
-being silently consumed. Messages sent from a plain shell (not from inside
-a live session) run under a constant `sid=cli`
-identity — deliberately, this one case is *not* resolved to the real
-session id the way `claim`/`done`/`tasks` are (see §5), because there's no
-"who is this instance" question to answer for a broadcast; `all` targets
-every live agent regardless of who sent it. The runtime also honors
-`COORDKIT_SESSION_ID` and `COORDKIT_PROJECT_DIR`, falling back to the legacy
-`CLAUDE_*` names when present so existing Claude Code setups keep working.
+Use `cobus msg <target> "<text>"` to write a message to matching live inboxes.
+The target can be a session ID prefix, `branch:<name>`, `host:claude-code`,
+`host:codex`, `host:agy`, or `all`. For example, `cobus msg host:agy "Tests
+ready for review"` reaches live Antigravity sessions in the repository.
+The recipient sees the sender's host and session prefix and can reply to that
+prefix. A known session broadcasting to `all` skips its own inbox. A plain
+shell uses the `cli` identity.
+
+The recipient's startup or prompt hook collects messages from
+`inbox/<sid>/*.msg`. Antigravity checks on model invocations. The default
+limit is two messages per hook, and additional messages stay queued. Sending
+a message does not start another model turn. For work that needs to survive
+the recipient leaving, create a task on the shared board and send its subject.
 
 ## 5. The task board — now just a front-end over the ledger
 
@@ -160,7 +159,7 @@ so a solo session sees a clean statusline.
 | `/fleet` | `bus.sh fleet` | Cross-repo view: which OTHER repos on this machine have live coordkit sessions right now — see §9 |
 | `/heartbeat`, `/peers`, `/watch` | `presence.sh …` | Cross-MACHINE presence over the shared ledger and a live event tail — see [docs/PRESENCE.md](PRESENCE.md) |
 
-Run outside a slash command: `cobus msg <all|sid8|branch:name> "<text>"`
+Run outside a slash command: `cobus msg <target> "<text>"`
 uses the same inbox delivery path and exits non-zero when no live recipient
 matches. `cbus` is an alias for `bus.sh watch`, a
 2s-refresh full-screen monitor meant for a spare terminal pane), `cobus gc`

@@ -4,7 +4,7 @@ description: Audit CoordKit automatic context selection for relevance, hard toke
 role_type: system
 lifecycle_stage: verification
 routing_keywords: ["context governor", "token budget", "prompt context", "relevance ranking", "deduplication ttl", "category caps", "metrics", "prompt injection", "quiet compact debug", "context overflow"]
-tools: Read, Grep, Glob, Bash
+tools: ["Read", "Grep", "Glob", "Bash", "view_file", "read_file", "grep_search", "find_by_name", "run_command"]
 color: purple
 ---
 

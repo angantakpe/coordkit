@@ -98,7 +98,7 @@ def validate_agents(plugin: Path, manifest: dict[str, Any]) -> None:
         resolve_inside(plugin, reference, f"manifest agents[{index}]", kind="file")
         for index, reference in enumerate(references)
     }
-    shipped = set((plugin / "agents").glob("*.md"))
+    shipped = {path for path in (plugin / "agents").glob("*.md") if path.name != "CLAUDE.local.md"}
     if referenced != shipped:
         missing = sorted(str(path.relative_to(plugin)) for path in shipped - referenced)
         extra = sorted(str(path.relative_to(plugin)) for path in referenced - shipped)
@@ -186,8 +186,12 @@ def validate_repository(root: Path) -> None:
 
     codex_path = plugin / ".codex-plugin" / "plugin.json"
     claude_path = plugin / ".claude-plugin" / "plugin.json"
+    agy_path = plugin / ".antigravity-plugin" / "plugin.json"
     codex = require_object(load_json(codex_path), str(codex_path))
     claude = require_object(load_json(claude_path), str(claude_path))
+    agy = require_object(load_json(agy_path), str(agy_path))
+    if agy.get("name") != "coordkit":
+        fail("Antigravity manifest name must be coordkit")
     for label, manifest in (("Codex", codex), ("Claude", claude)):
         if manifest.get("name") != "coordkit":
             fail(f"{label} manifest name must be coordkit")
@@ -204,10 +208,11 @@ def validate_repository(root: Path) -> None:
     claude_market_path = root / ".claude-plugin" / "marketplace.json"
     claude_market = marketplace_plugin(documents[claude_market_path], claude_market_path)
     market_version = require_string(claude_market.get("version"), "Claude marketplace version")
-    if len({version, claude_version, market_version}) != 1:
+    agy_version = require_string(agy.get("version"), "Antigravity manifest version")
+    if len({version, claude_version, agy_version, market_version}) != 1:
         fail(
             "package versions do not match: "
-            f"Codex={version}, Claude={claude_version}, marketplace={market_version}"
+            f"Codex={version}, Claude={claude_version}, Antigravity={agy_version}, marketplace={market_version}"
         )
 
     source = require_string(claude_market.get("source"), "Claude marketplace source")
@@ -225,6 +230,7 @@ def validate_repository(root: Path) -> None:
     validate_hooks(hooks_path)
     validate_adapter(plugin, plugin / "adapters" / "codex" / "adapter.json")
     validate_adapter(plugin, plugin / "adapters" / "claude-code" / "adapter.json")
+    validate_adapter(plugin, plugin / "adapters" / "agy" / "adapter.json")
     validate_executables(plugin)
 
 

@@ -1,7 +1,7 @@
 # Contributing to CoordKit
 
-CoordKit is a shell-first coordination runtime packaged for Claude Code and
-Codex. Small changes with a focused regression check are easier to review and
+CoordKit is a shell-first coordination runtime packaged for Claude Code, Codex,
+and Antigravity CLI. Small changes with a focused regression check are easier to review and
 safer to release than broad rewrites.
 
 ## Set up a checkout
@@ -77,6 +77,6 @@ request should include:
 
 ## Release-related work
 
-Versioning, changelog entries, both host manifests, and marketplace metadata
+Versioning, changelog entries, all host manifests, and marketplace metadata
 must stay aligned. Follow [docs/RELEASE.md](docs/RELEASE.md); do not create a
 release tag from documentation or focused checks alone.

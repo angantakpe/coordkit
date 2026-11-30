@@ -32,7 +32,7 @@ host adapter
   -> storage / replay
 ```
 
-- Host adapters translate Claude Code, Codex, or CLI lifecycle events
+- Host adapters translate Claude Code, Codex, Antigravity, or CLI lifecycle events
   into protocol objects.
 - The runtime interprets protocol objects and decides what to emit, claim, warn
   about, or inject.
@@ -167,7 +167,7 @@ These are the protocol rules that must hold across adapters and transports.
    - They must not change the projection result for the same event set.
 
 6. Host-specific behavior stays at the edge.
-   - Claude, Codex, and CLI integrations are adapters.
+   - Claude, Codex, Antigravity, and CLI integrations are adapters.
    - The protocol stays host-neutral.
 
 7. Fail open on coordination safety.

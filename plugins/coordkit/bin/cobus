@@ -35,6 +35,8 @@ cobus — coordkit shared-context ledger CLI
 Usage: cobus <verb> [args...]
 
 Verbs:
+  dashboard                   show this repository's sessions and file claims
+  guard status|on|off         inspect or set the repository guard mode
   fleet                       cross-repo view: which OTHER repos have live
                               coordkit sessions right now (local-only, never
                               shared — see docs/BUS.md §9)
@@ -48,7 +50,7 @@ Verbs:
                               machines (relay long-poll / git sync / local)
   board                       show the projected task queue
   digest | catchup            full shared-context digest
-  msg <all|sid8|branch:name> "<text>"
+  msg <all|sid8|branch:name|host:claude-code|host:codex|host:agy> "<text>"
                               deliver a message to matching live instances
   note "<text>"               drop a durable note for all instances
   decide <subject> "<text>"   record a decision (latest per subject wins)
@@ -123,6 +125,8 @@ case "${1:-}" in
   relay-sync)   shift; exec bash "${ROOT}/scripts/relay-client.sh" sync "$@" ;;
   migrate)  shift; exec bash "${ROOT}/scripts/migrate.sh" "$@" ;;
   gc)       shift; exec bash "${ROOT}/scripts/gc.sh" "$@" ;;
+  guard)    shift; exec bash "${ROOT}/scripts/guard.sh" "$@" ;;
+  dashboard) shift; exec bash "${ROOT}/scripts/bus.sh" dashboard "$@" ;;
   fleet)    shift; exec bash "${ROOT}/scripts/bus.sh" fleet "$@" ;;
   msg)      shift; exec bash "${ROOT}/scripts/bus.sh" msg "$@" ;;
   heartbeat|peers|watch) exec bash "${ROOT}/scripts/presence.sh" "$@" ;;

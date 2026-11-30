@@ -57,7 +57,7 @@
 #   bus.sh claim "<desc>"     publish + immediately lease a ledger task
 #   bus.sh done "<text>"      mark the first matching open task done
 #   bus.sh tasks              print the ledger's projected task board
-#   bus.sh msg <target> <text>   message all|<sid8>|branch:<name>
+#   bus.sh msg <target> <text>   message all|<sid8>|branch:<name>|host:<host>
 #
 # Defensive: on any internal trouble it exits 0 (allow) so a bug here can never
 # wedge a session.
@@ -113,15 +113,14 @@ case "$phase" in
     # `fleet --json [repo]`: machine-readable form (see the fleet phase below).
     FLEET_JSON=0
     if [ "$phase" = fleet ] && [ "${2:-}" = "--json" ]; then FLEET_JSON=1; cwd="${3:-$PWD}"; fi ;;
-  claim|done|tasks|heartbeat)
+  claim|done|tasks|heartbeat|msg)
     # Real session id when available (falls back to "cli" for a bare shell
     # invocation) — these delegate to the ledger's task queue, whose lease/
     # work-stealing liveness check needs a sid with an actual bus heartbeat,
     # not the constant "cli" (which never has one and would look instantly
-    # abandoned). msg keeps the "cli"-only behavior below; see its own note.
+    # abandoned). Messages also use it to provide a reply address and suppress
+    # self-delivery on multi-recipient targets.
     input=""; cwd="$(ck_project_dir)"; sid="$(ck_session_id)" ;;
-  msg)
-    input=""; cwd="$(ck_project_dir)"; sid="cli" ;;
   *)
     input="$(cat)"
     cwd="$(printf '%s' "$input" | jq -r '.cwd // .workspace.current_dir // empty' 2>/dev/null)"
@@ -373,13 +372,20 @@ inbox_count() {
 }
 
 drain_inbox() {  # delivers at most CONTEXT_MAX_MESSAGES; excess stays queued
-  local box="${inbox}/${sid}" f got=1 out="" shown=0 text
+  local box="${inbox}/${sid}" f got=1 out="" shown=0 text sender_meta body
   [ -d "$box" ] || { printf ''; return 1; }
   for f in "$box"/*.msg; do
     [ -e "$f" ] || continue
     [ "$shown" -ge "$CONTEXT_MAX_MESSAGES" ] && continue
     text="$(cat "$f" 2>/dev/null)"
-    out+="- $(compact_field "$text")"$'\n'
+    if [[ "$text" == *$'\t'* ]]; then
+      sender_meta="${text%%$'\t'*}"
+      body="${text#*$'\t'}"
+      out+="- $(printf '%s' "$sender_meta" | tr '\000-\037' ' ' | cut -c1-32): $(compact_field "$body")"$'\n'
+    else
+      # Backward-compatible display for messages queued by an older runtime.
+      out+="- $(compact_field "$text")"$'\n'
+    fi
     rm -f "$f" 2>/dev/null
     shown=$(( shown + 1 )); got=0
   done
@@ -729,48 +735,63 @@ case "$phase" in
     ;;
 
   # ── messaging ─────────────────────────────────────────────────────────────
-  # Limitation: messages sent from the CLI run under sid "cli" (see input
-  # handling above), not a real session id. A `msg all` therefore also drops a
-  # copy into any live session — including, if the sender happens to be a live
-  # session too, potentially its own inbox. Target a specific sid8 or branch to
-  # avoid echoing back to yourself.
+  # Messages carry the sender's adapter and session prefix so recipients can
+  # reply directly. Multi-recipient targets skip the sender when its real
+  # session id is known; a bare CLI sender still uses the fallback sid "cli".
   msg)
     shift; target="${1:-}"; shift || true; text="$*"
-    { [ -z "$target" ] || [ -z "$text" ]; } && { echo "usage: bus.sh msg <all|sid8|branch:name> <text>"; exit 0; }
+    { [ -z "$target" ] || [ -z "$text" ]; } && { echo "usage: bus.sh msg <all|sid8|branch:name|host:claude-code|host:codex|host:agy> <text>"; exit 0; }
     # ensure_dirs stays: it's cheap, idempotent, and the delivery path below
     # needs inbox/ to exist. It can only create a phantom tree at a root that
     # has no bus yet — which is exactly the case the 0-delivered diagnostic
     # below now names explicitly.
-    ensure_dirs || exit 0
+    ensure_dirs || { echo "Could not open the CoordKit inbox at ${root}." >&2; exit 1; }
     [ -d "$agents" ] || { echo "📭 no agent records at this bus root (${root})."; exit 1; }
-    sender="branch:${curbr} ($(basename "$root"))"
-    stamp="$(printf 'from %s @%s: %s' "$sender" "$(hhmm)" "$text")"
-    delivered=0 seen=0 stale=0 live_desc=""
+    sender="from $(ck_host):${sid8}"
+    stamp="${sender}"$'\t'"${text}"
+    delivered=0 matched=0 seen=0 stale=0 live_desc=""
     for f in "$agents"/*.json; do
       [ -e "$f" ] || continue
       s="$(jq -r '.sid // ""' "$f" 2>/dev/null)"; [ -z "$s" ] && continue
+      # Session ids become inbox directory names.
+      case "$s" in ""|.|..|*/*|*\\*|*[[:cntrl:]]*) continue ;; esac
+      [ "${#s}" -le 128 ] || continue
       seen=$(( seen + 1 ))
-      l="$(jq -r '.last_seen // 0' "$f" 2>/dev/null)"; [ -z "$l" ] && l=0
+      l="$(jq -r '.last_seen | numbers | floor' "$f" 2>/dev/null)"
+      case "$l" in ''|*[!0-9]*) l=0 ;; esac
       [ $(( $(now) - l )) -gt "$STALE_HARD" ] && { stale=$(( stale + 1 )); continue; }
       br="$(jq -r '.branch // ""' "$f" 2>/dev/null)"
+      recipient_host="$(jq -r '.host // "unknown"' "$f" 2>/dev/null)"
       live_desc+="${live_desc:+, }${s:0:8}(branch:${br:-?})"
       hit=0
       case "$target" in
         all) hit=1 ;;
         branch:*) [ "$br" = "${target#branch:}" ] && hit=1 ;;
+        host:*) [ "$recipient_host" = "${target#host:}" ] && hit=1 ;;
         *) case "$s" in "$target"*) hit=1 ;; esac ;;
       esac
+      case "$target" in
+        all|host:*) [ "$sid" != "cli" ] && [ "$s" = "$sid" ] && hit=0 ;;
+      esac
       if [ "$hit" -eq 1 ]; then
-        mkdir -p "${inbox}/${s}" 2>/dev/null
-        # Uniquify: ts-pid alone can collide within the same second/PID and
-        # silently overwrite an undelivered message. Add a random suffix and
-        # loop past any name that somehow already exists.
-        mf="${inbox}/${s}/$(now)-$$-${RANDOM}.msg"
-        while [ -e "$mf" ]; do mf="${inbox}/${s}/$(now)-$$-${RANDOM}${RANDOM}.msg"; done
-        printf '%s\n' "$stamp" > "$mf" 2>/dev/null
-        delivered=$(( delivered + 1 ))
+        matched=$(( matched + 1 ))
+        [ ! -L "${inbox}/${s}" ] || continue
+        mkdir -p "${inbox}/${s}" 2>/dev/null || continue
+        # Write beside the final file, then publish with rename so a recipient
+        # can never observe a partial message. Count only successful publishes.
+        tmp_mf="$(mktemp "${inbox}/${s}/.tmp-XXXXXXXXXX")" || continue
+        mf="${inbox}/${s}/$(now)-$$-${tmp_mf##*.tmp-}.msg"
+        if printf '%s\n' "$stamp" > "$tmp_mf" 2>/dev/null && mv -- "$tmp_mf" "$mf" 2>/dev/null; then
+          delivered=$(( delivered + 1 ))
+        else
+          rm -f -- "$tmp_mf" 2>/dev/null
+        fi
       fi
     done
+    if [ "$matched" -gt "$delivered" ]; then
+      echo "Could not queue the message for $(( matched - delivered )) matching inbox(es)." >&2
+      [ "$delivered" -gt 0 ] || exit 1
+    fi
     if [ "$delivered" -gt 0 ]; then
       echo "📨 delivered to ${delivered} instance(s): $text"
       exit 0

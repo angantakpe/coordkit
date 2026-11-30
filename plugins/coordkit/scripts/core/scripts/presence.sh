@@ -26,7 +26,7 @@
 #   plus `presence:{machine,pid,session,cwd,repo:{root,name,remote},branch,
 #     task,caps,ttl_s}` — the superset record.
 #   `host` is NOT the machine name: it stays the adapter identity
-#   (claude-code|codex|cli) exactly as every other event. Machine name lives in
+#   (claude-code|codex|agy|cli) exactly as every other event. Machine name lives in
 #   `machine` (env COORDKIT_MACHINE > coord.toml [machine] name > hostname -s).
 #
 # WHY NO `seq`: every ledger.sh projection (digest delta, board, cursors) keys

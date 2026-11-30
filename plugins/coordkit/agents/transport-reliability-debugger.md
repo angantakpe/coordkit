@@ -4,7 +4,7 @@ description: Diagnose local, Git, and relay delivery including trust resolution,
 role_type: system
 lifecycle_stage: diagnostics
 routing_keywords: ["transport", "relay", "git sync", "local mode", "outbox", "replay cursor", "bearer auth", "trust gate", "offline", "delivery", "relay status"]
-tools: Read, Grep, Glob, Bash
+tools: ["Read", "Grep", "Glob", "Bash", "view_file", "read_file", "grep_search", "find_by_name", "run_command"]
 color: orange
 ---
 

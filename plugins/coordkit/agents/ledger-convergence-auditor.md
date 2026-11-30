@@ -4,7 +4,7 @@ description: Audit append-only event ordering, deduplication, exact-eid cursors,
 role_type: system
 lifecycle_stage: verification
 routing_keywords: ["ledger", "convergence", "event ordering", "deduplication", "eid", "cursor", "actor clock", "out of order", "projection", "compaction", "schema migration"]
-tools: Read, Grep, Glob, Bash
+tools: ["Read", "Grep", "Glob", "Bash", "view_file", "read_file", "grep_search", "find_by_name", "run_command"]
 color: red
 ---
 

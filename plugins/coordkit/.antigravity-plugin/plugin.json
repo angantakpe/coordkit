@@ -1,0 +1,14 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "coordkit",
+  "displayName": "CoordKit",
+  "version": "5.4.0",
+  "description": "Coordinate concurrent Antigravity, Claude Code, and Codex sessions with shared presence, task context, collision warnings, and an optional anti-clobber guard.",
+  "author": {
+    "name": "codehornets",
+    "email": "codehornets@gmail.com",
+    "url": "https://github.com/angantakpe"
+  },
+  "repository": "https://github.com/angantakpe/coordkit",
+  "license": "MIT"
+}

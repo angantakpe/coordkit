@@ -4,7 +4,7 @@ description: Independently verify that the integrated result satisfies the origi
 role_type: orchestration
 lifecycle_stage: verification
 routing_keywords: ["verify goal", "acceptance audit", "final check", "evidence", "regression", "end to end", "completion verdict"]
-tools: Read, Grep, Glob, Bash
+tools: ["Read", "Grep", "Glob", "Bash", "view_file", "read_file", "grep_search", "find_by_name", "run_command"]
 color: red
 ---
 

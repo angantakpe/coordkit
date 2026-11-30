@@ -4,8 +4,8 @@ CoordKit is infrastructure for coordinating multiple coding agents working on
 the same repository, not an autonomous software-delivery system by itself. It
 packages a shared coordination runtime so it becomes installable, shareable,
 and semver-versioned instead of a hand-wired set of host-specific hook scripts.
-This repository ships Claude Code and Codex adapters as one plugin named
-`coordkit`, plus an optional authenticated relay server for cross-machine use.
+One `coordkit` plugin supports Claude Code, Codex, and Antigravity CLI (`agy`).
+An optional authenticated relay shares coordination events across machines.
 
 ## Quick start
 
@@ -28,12 +28,25 @@ codex plugin marketplace add angantakpe/coordkit
 codex plugin add coordkit@coordkit
 ```
 
-Start a new host session after installation. In Codex, open `/hooks`, review the
-CoordKit command hooks, and approve their exact hashes. Then run `/bus` in
-Claude Code or `$coordkit bus` in Codex to see the current repository sessions.
-Use `/ctx`, `$coordkit`, or `cobus digest` for the shared task and decision
-context. `cobus` is available when the host adds the plugin's `bin/` directory
-to `PATH`; host commands remain the portable option.
+Antigravity CLI, from the root of this checkout:
+
+```bash
+agy plugin install ./plugins/coordkit
+agy plugin list
+```
+
+Start a new session in the repository you want to coordinate. In Codex, open
+`/hooks`, review the CoordKit command hooks, and approve their exact hashes.
+
+| Host | See live peers | Read shared tasks and decisions |
+| --- | --- | --- |
+| Claude Code | `/bus` | `/ctx` |
+| Codex | `$coordkit bus` | `$coordkit` |
+| Antigravity CLI | `/coordkit bus` | `/coordkit` |
+
+For example, a Codex session can send `$coordkit msg host:agy "Review the checkout tests"`.
+Live Agy sessions in that repository receive the message on their next model
+invocation. Use the sender’s session prefix to reply to that specific session.
 
 CoordKit starts in `warn` mode: it records activity and reports likely file
 collisions without denying edits. The hard stale-edit guard is opt-in.
@@ -42,7 +55,7 @@ collisions without denying edits. The hard stale-edit guard is opt-in.
 
 CoordKit acts like a coordination layer between coding-agent sessions.
 
-When several Claude Code or Codex agents work inside one repository, CoordKit
+When agents from different hosts work inside one repository, CoordKit
 helps them answer:
 
 - Which agents are currently active?
@@ -65,8 +78,8 @@ versioned host cache.
 
 ```text
 Claude Code ─┐
-             ├── Host adapters
-Codex ───────┘
+Codex ───────┼── Host adapters
+agy ─────────┘
                     │
                     ▼
              CoordKit plugin
@@ -132,9 +145,9 @@ same filesystem. On top of any shared mode (git or relay), `cobus dispatch`
 hands a task from one machine to another with a lease and a worker loop —
 see [docs/DISPATCH.md](docs/DISPATCH.md).
 
-4. Host adapters - Claude Code and Codex integration
+4. Host adapters for Claude Code, Codex, and Antigravity CLI
 
-Claude Code and Codex expose different extension systems, so CoordKit
+These hosts expose different extension systems, so CoordKit
 translates its functionality into each host.
 
 Claude Code
@@ -149,11 +162,15 @@ Codex
 ├── session initialization
 └── context injection
 
+Antigravity CLI uses a native plugin manifest, shell hooks, and the `/coordkit`
+skill. Its adapter translates conversation and tool events into the same
+repository state used by Claude Code and Codex.
+
 It ships **one plugin**:
 
 | Plugin             | Version | Contract                                                          | What it does                                                                                                                                                                                                                                                                                               |
 | ------------------ | ------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **coordkit** | 5.3.2   | **WARN-only by default; opt-in HARD guard** | A per-repo bus + append-only ledger + host-attributed collision warnings + an authenticated relay with outbox/replay + an anti-clobber guard. The command surface is defined once as shared specs, then exposed through Claude Code slash-command wrappers, Codex skill surfaces, and native agents. |
+| **coordkit** | 5.4.0   | **WARN-only by default; opt-in HARD guard** | A per-repo bus + append-only ledger + host-attributed collision warnings + an authenticated relay with outbox/replay + an anti-clobber guard. The command surface is defined once as shared specs, then exposed through Claude Code slash-command wrappers, Codex and Antigravity skills, and native agents. |
 
 > **`coordguard` and `skillkit` have both been merged in.** Through 2.x, the
 > hard anti-clobber blocker shipped as a separate `coordguard` package. As of
@@ -232,22 +249,23 @@ coordkit's coordination core is host-neutral. A host adapter is the thin layer
 that maps a specific host's lifecycle events, environment variables, command
 surface, and packaging conventions onto the shared bus, ledger, and guard.
 
-Claude Code and Codex adapters are shipped. Claude's `CLAUDE_*` variables,
+Claude's `CLAUDE_*` variables,
 `.claude-plugin/` packaging, and slash-command wrapper files are adapter
 details. Codex has its own `.codex-plugin/plugin.json`, lifecycle hook schema,
 `apply_patch` translation, native subagent mapping, `$coordkit`, and
-`$agent-orchestrator` skills. Both use the same bus, ledger, guard, schema,
+`$agent-orchestrator` skills. Antigravity uses root-level `hooks.json` and the
+`/coordkit` skill. All three use the same bus, ledger, guard, schema,
 transports, agent definitions, command specs, and `.coordkit-bus` state. The
 shared runtime accepts `COORDKIT_*`, `CLAUDE_*`, and `CODEX_*` aliases. Each
 heartbeat records `host`, so warnings identify the sibling as `claude-code`,
-`codex`, or `cli`.
+`codex`, `agy`, or `cli`.
 
 ### Portable agent runtime
 
 The files under `plugins/coordkit/agents/*.md` are executable prompt artifacts,
 not documentation. Their YAML frontmatter supplies identity, role family,
 lifecycle stage, and routing context; their Markdown bodies are the role
-instructions. At session start, both shipped host adapters validate and compile them to
+instructions. At session start, the host adapters validate and compile them to
 `<plugin-data>/agents/catalog.json`. The catalog includes a digest of every
 source file, so stale or malformed definitions are visible rather than silently
 ignored.
@@ -270,7 +288,7 @@ the selected Markdown into a bounded assignment, and passes that assignment to
 a native Codex subagent. The host owns model/tool execution; CoordKit owns
 definition loading, routing, prompt rendering, and lifecycle visibility.
 
-The same runtime is inspectable without either host:
+The same runtime is inspectable from a shell:
 
 ```bash
 cobus agents validate
@@ -462,10 +480,19 @@ Codex deliberately skips new or changed command hooks until their exact hash is
 reviewed. Use `$coordkit` for the bus, ledger, messaging, guard, fleet, and relay
 operations that Claude exposes as slash commands.
 
-**One plugin covers both hosts.** Installing `coordkit` gives you the warn-only
-bus and ledger. Claude also gets skill auto-activation; Codex gets the bundled
-`$coordkit` skill. `/guard on` in Claude, or `$coordkit` with guard `on` in
-Codex, adds hard anti-clobber enforcement for that repository.
+Antigravity CLI, from a local clone:
+
+```bash
+agy plugin install ./plugins/coordkit
+```
+
+Start a conversation in the same repository as your Claude or Codex session.
+Run `/coordkit bus` for peers and `/coordkit` for shared tasks and handoffs.
+See [host adapters](docs/HOSTS.md) for lifecycle differences.
+
+All three hosts default to collision warnings. To enable the stale-edit
+guard in a repository, use `/guard on` in Claude, `$coordkit guard on` in
+Codex, or `/coordkit guard on` in Antigravity.
 
 > **Distribution reality check.** The hosted
 > `/plugin marketplace add angantakpe/coordkit` form works only for people who can

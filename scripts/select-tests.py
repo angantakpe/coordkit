@@ -51,6 +51,11 @@ def select_tests(paths):
             selected.add(PACKAGE)
             if "/scripts/" in path and name in MODULES:
                 selected.update("tests/" + test for test in MODULES[name])
+                if name in {"bus.sh", "common.sh", "guard.sh", "swarm.sh"}:
+                    selected.add("tests/agy-adapter.sh")
+            elif ("/adapters/agy/" in path or "/.antigravity-plugin/" in path
+                  or path == "plugins/coordkit/hooks.json"):
+                selected.add("tests/agy-adapter.sh")
             elif "/adapters/" in path and Path(path).suffix in (".sh", ".py"):
                 selected.add("tests/codex-adapter.sh")
             elif "/transports/" in path and path.endswith(".sh"):

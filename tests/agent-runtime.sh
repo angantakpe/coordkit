@@ -16,6 +16,15 @@ printf '%s' "$validation" | jq -e '
   and (.source_digest | length == 64)
 ' >/dev/null
 
+# Contributor-local instructions may be present in ignored checkouts. They are
+# not portable agent definitions and must never break startup catalog refresh.
+ignored_agents="${tmp}/ignored-agents"
+mkdir -p "$ignored_agents"
+cp "$PLUGIN/agents/work-graph-planner.md" "$ignored_agents/work-graph-planner.md"
+printf '%s\n' 'repository-local contributor instructions' > "$ignored_agents/CLAUDE.local.md"
+ignored_validation="$(python3 "$PACKAGE_RUNTIME" --agents-dir "$ignored_agents" validate --json)"
+printf '%s' "$ignored_validation" | jq -e '.valid == true and .count == 1' >/dev/null
+
 listing="$(python3 "$PACKAGE_RUNTIME" list --json)"
 printf '%s' "$listing" | jq -e 'map(.name) | index("work-graph-planner") != null' >/dev/null
 printf '%s' "$listing" | jq -e 'all(.role_type == "orchestration" or .role_type == "system")' >/dev/null

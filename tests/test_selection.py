@@ -34,6 +34,11 @@ class SelectionTests(unittest.TestCase):
     def test_changed_test_selects_itself(self):
         self.assertEqual(selector.select_tests(["tests/presence.sh"]), ["tests/presence.sh"])
 
+    def test_antigravity_native_entrypoints_select_the_compatibility_test(self):
+        for name in ("hooks.json", ".antigravity-plugin/plugin.json", "adapters/agy/hook.sh"):
+            self.assertEqual(selector.select_tests(["plugins/coordkit/" + name]),
+                             ["tests/agy-adapter.sh", "tests/plugin-package.sh"])
+
     def test_manifest_selects_package_contract(self):
         self.assertEqual(selector.select_tests(["plugins/coordkit/.claude-plugin/plugin.json"]), ["tests/plugin-package.sh"])
 

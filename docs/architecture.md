@@ -76,7 +76,7 @@ coordkit/
   services.
 - `packages/transport-local/`, `packages/transport-git/`, and
   `packages/transport-relay/` move events between storage backends.
-- `adapters/` contains host integration shims for Claude Code and Codex.
+- `adapters/` contains host integration shims for Claude Code, Codex, and Antigravity CLI.
 - `plugins/coordkit/` is the packaging layer for the shipped plugin and thin
   wrappers around the shared runtime.
 - `tests/` is split by intent so unit, integration, contract, and end-to-end
