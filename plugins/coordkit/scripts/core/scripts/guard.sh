@@ -133,14 +133,20 @@ _guard_sid() {
 _guard_statedir() { printf '%s/%s' "$(_guard_base)" "$(_guard_sid "${1:-}")"; }
 
 # Composite fingerprint: high-resolution mtime + size, joined by ':'. The size
-# catches a sibling write that lands in the same wall-clock second as our Read
-# (whole-second mtime alone would miss it). Prefer GNU nanosecond mtime, fall back
-# to whole-second (GNU then BSD); prefer GNU size, fall back to BSD size.
+# catches a sibling write that lands in the same wall-clock second as our Read.
 _guard_fingerprint() {
   local f="$1" fingerprint=""
-  # One stat process per file matters here: Bash hooks may fingerprint dozens
-  # of tracked files, and the former separate mtime/size calls dominated the
-  # 10-second hook budget under load.
+  # Match the integer nanoseconds used by guard_record_files and the batch
+  # scanner. Some stat implementations round the timestamp when printing %.Y.
+  if command -v python3 >/dev/null 2>&1; then
+    python3 -c '
+import os, sys
+st = os.stat(sys.argv[1])
+seconds, nanos = divmod(st.st_mtime_ns, 1_000_000_000)
+print(f"{seconds}.{nanos:09d}:{st.st_size}", end="")
+' "$f" 2>/dev/null
+    return
+  fi
   fingerprint="$(stat -c '%.Y:%s' "$f" 2>/dev/null)"       # GNU
   [ -z "$fingerprint" ] && fingerprint="$(stat -f '%m:%z' "$f" 2>/dev/null)" # BSD
   printf '%s' "$fingerprint"

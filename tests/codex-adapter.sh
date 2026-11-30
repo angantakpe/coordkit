@@ -8,6 +8,13 @@ trap 'rm -rf "$tmp"' EXIT
 trap 'status=$?; printf "codex-adapter: failed at line %s (exit %s)\n" "$LINENO" "$status" >&2; exit "$status"' ERR
 git -C "$tmp" init -q
 printf 'alpha\n' > "$tmp/demo.txt"
+# An unchanged file with sub-microsecond precision must match the batch read
+# record even on hosts whose stat CLI rounds the fractional seconds.
+python3 - "$tmp/demo.txt" <<'PY'
+import os, sys
+mtime = 1_760_000_000_123_456_789
+os.utime(sys.argv[1], ns=(mtime, mtime))
+PY
 
 hook() {
   local phase="$1" payload="$2"
@@ -65,7 +72,11 @@ PLUGIN_ROOT="$PLUGIN" PLUGIN_DATA="$tmp/plugin-data" COORDKIT_ENFORCEMENT=warn \
   timeout 5 bash "$PLUGIN/adapters/hook.sh" posttool-write <<<"$batch_post_write" >/dev/null
 
 patch_event="$(jq -nc --arg cwd "$tmp" '{session_id:"codex-one",cwd:$cwd,hook_event_name:"PreToolUse",tool_name:"apply_patch",tool_use_id:"patch-one",tool_input:{command:"*** Begin Patch\n*** Update File: demo.txt\n@@\n-alpha\n+beta\n*** End Patch"}}')"
-test -z "$(COORDKIT_ENFORCEMENT=guard hook pretool-write "$patch_event")"
+first_edit="$(COORDKIT_ENFORCEMENT=guard hook pretool-write "$patch_event")"
+if [ -n "$first_edit" ]; then
+  printf 'Expected the guard to allow the unchanged file after reading it. Got %s\n' "$first_edit" >&2
+  exit 1
+fi
 
 printf 'external\n' > "$tmp/demo.txt"
 denied="$(COORDKIT_ENFORCEMENT=guard hook pretool-write "$patch_event")"

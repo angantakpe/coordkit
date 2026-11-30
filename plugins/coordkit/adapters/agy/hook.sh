@@ -130,8 +130,8 @@ case "$phase" in
     ;;
   session-end)
     # Agy Stop marks the end of an execution loop and also fires between user
-    # turns. Keep the session and its guard fingerprints available until the
-    # shared stale-heartbeat expiry removes them.
+    # turns. Keep guard fingerprints for resume. The bus expires presence
+    # using the last heartbeat.
     printf '{"decision":"allow"}\n'
     ;;
   *)

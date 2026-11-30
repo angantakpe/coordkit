@@ -23,6 +23,8 @@ entries are no longer on disk but remain in git history
 - Add `/coordkit` for Antigravity. Address peers with `cobus msg host:agy`,
   `host:codex`, or `host:claude-code`. Messages carry the sender's session
   prefix so recipients can reply directly.
+- Use the same nanosecond timestamps for individual and batched file checks.
+  This prevents guard mode from rejecting an unchanged file on Ubuntu 26.04.
 - Preserve the agent catalog on checkouts with contributor-local instructions,
   and expose the dashboard and guard commands through the shared CLI.
 
