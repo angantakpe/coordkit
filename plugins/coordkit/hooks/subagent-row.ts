@@ -11,9 +11,17 @@ type Row = {
 }
 
 // The label is model-written text and a row body draws escape sequences and
-// line breaks, so both are flattened before they reach the terminal.
+// line breaks, so whole sequences, bidirectional controls (which can reorder
+// the row) and control characters are removed before it reaches the terminal.
+const ESCAPES = /\u001b(?:\[[0-?]*[ -/]*[@-~]|\][^\u0007\u001b]*(?:\u0007|\u001b\\)?)/g
+const BIDI = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g
+
 const flat = (text: string): string =>
-  text.replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ').trim()
+  text
+    .replace(ESCAPES, '')
+    .replace(BIDI, '')
+    .replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ')
+    .trim()
 
 export const rowText = (row: Row): string => {
   const label = flat(row.label || row.name || row.id)

@@ -7,7 +7,7 @@ const PROPS = {
   status: 'running',
   kind: 'local_agent',
   taskStatus: 'running',
-  label: 'Reading\n\u001b[31mhooks',
+  label: 'Reading\n\u001b[31m\u202ehooks\u001b]8;;http://x\u0007',
   startTime: 0,
   cwd: '/work/coordkit',
   contextWindowSize: 200000,
@@ -36,7 +36,7 @@ const drawn = async ($: any, on: any, props: object): Promise<string | undefined
 }
 
 test('a subagent row shows label, status, context share and directory', async ($, on) => {
-  expect(await drawn($, on, PROPS)).toBe('Reading [31mhooks · running · 25% · coordkit')
+  expect(await drawn($, on, PROPS)).toBe('Reading hooks · running · 25% · coordkit')
 })
 
 test('a row the person already draws is left alone', async ($, on) => {
