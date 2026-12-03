@@ -22,6 +22,7 @@ normalize_host() {
   case "${1:-}" in
     claude|claude-code|claude_code) printf 'claude-code' ;;
     codex) printf 'codex' ;;
+    agy|antigravity) printf 'agy' ;;
     cli|shell) printf 'cli' ;;
     *) printf 'cli' ;;
   esac

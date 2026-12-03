@@ -1,12 +1,13 @@
 ---
 description: Send a message to another live instance in this repo (delivered on its next turn)
-argument-hint: <all|sid8|branch:name> <message text>
+argument-hint: <all|sid8|branch:name|host:claude-code|host:codex|host:agy> <message text>
 allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/scripts/bus.sh msg:*)
 ---
 
 Deliver this message to the target instance(s). The first whitespace-separated
 token of my input is the target (`all`, an 8-char session-id prefix shown in
-/bus, or `branch:<name>`); everything after it is the message text.
+/bus, `branch:<name>`, or `host:claude-code|codex|agy`); everything after it is
+the message text.
 
 My input:
 

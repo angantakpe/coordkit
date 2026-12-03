@@ -51,6 +51,11 @@ def select_tests(paths):
             selected.add(PACKAGE)
             if "/scripts/" in path and name in MODULES:
                 selected.update("tests/" + test for test in MODULES[name])
+                if name in {"bus.sh", "common.sh", "guard.sh", "swarm.sh"}:
+                    selected.add("tests/agy-adapter.sh")
+            elif ("/adapters/agy/" in path or "/.antigravity-plugin/" in path
+                  or path == "plugins/coordkit/hooks.json"):
+                selected.add("tests/agy-adapter.sh")
             elif "/adapters/" in path and Path(path).suffix in (".sh", ".py"):
                 selected.add("tests/codex-adapter.sh")
             elif "/transports/" in path and path.endswith(".sh"):
@@ -63,6 +68,8 @@ def select_tests(paths):
                 selected.add("tests/command-registry.sh")
             elif "/templates/" in path:
                 selected.update(("tests/config-init.sh", "tests/context-config.sh"))
+            elif "/hooks/" in path and (name.startswith("subagent-row") or name == "mods.json"):
+                selected.add("tests/subagent-row.sh")
             elif "/hooks/" in path:
                 selected.add("tests/codex-adapter.sh")
             elif "/bin/" in path:

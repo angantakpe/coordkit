@@ -1,16 +1,22 @@
 ---
 name: coordkit
-description: Operate CoordKit coordination for parallel Codex or Claude sessions. Use when the user asks about live coding-agent sessions, collision risks, file claims, shared notes or decisions, task queues, cross-session messages, guard mode, fleet status, cross-machine relay setup, or CoordKit diagnostics.
+description: Operate CoordKit coordination for parallel Claude Code, Codex, or Antigravity CLI sessions. Use when the user asks about live coding-agent sessions, collision risks, file claims, shared notes or decisions, task queues, cross-session messages, guard mode, fleet status, cross-machine relay setup, or CoordKit diagnostics.
 ---
 
 # CoordKit
 
 The command surface is defined once in `../../commands/README.md` and then
 wrapped by host-specific surfaces. Claude Code exposes slash-command wrappers;
-Codex exposes the same intents through this skill and the shared CLI.
+Codex and Antigravity CLI expose the same intents through this skill and the
+shared CLI.
 
 Resolve the plugin root as the directory two levels above this `SKILL.md`.
-Run the bundled scripts from that root; do not assume `cobus` is on `PATH`.
+Use the bundled scripts by absolute path and keep the working directory in
+the repository that owns the task. Antigravity starts hook scripts and tool
+shells separately. Prefix shell calls to CoordKit with `COORDKIT_HOST=agy`
+and the `COORDKIT_SESSION_ID` supplied by CoordKit at session start. Use
+the conversation's own ID for task ownership and replies. Run ledger verbs as
+`<root>/bin/cobus <verb> [arguments]`.
 
 ## Choose the operation
 
@@ -27,7 +33,7 @@ Run the bundled scripts from that root; do not assume `cobus` is on `PATH`.
   the user asks for the broader shared record or an automatic summary says
   items were omitted.
 - Write ledger state: use `note`, `decide`, `ask`, `answer`, `task`, `claim`, `next`, `done`, or `block` with safely quoted arguments.
-- Message a session: run `bash <root>/scripts/bus.sh msg <all|sid8|branch:name> '<message>'`.
+- Message a session: run `bash <root>/scripts/bus.sh msg <target> '<message>'`. Use a session prefix for one peer, or `host:agy`, `host:codex`, `host:claude-code`, `branch:<name>`, or `all` for a group.
 - Guard mode: run `bash <root>/scripts/guard.sh status|on|off`.
 - Relay status or synchronization: run `bash <root>/bin/cobus relay-status|relay-sync`.
 - Relay setup: run `bash <root>/bin/cobus init-relay <https-url> [room]`; it never stores the token.

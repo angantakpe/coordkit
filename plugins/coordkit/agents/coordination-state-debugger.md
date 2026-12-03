@@ -4,7 +4,7 @@ description: Diagnose CoordKit bus, heartbeat, claim, inbox, subagent, task-leas
 role_type: system
 lifecycle_stage: diagnostics
 routing_keywords: ["bus", "heartbeat", "claim collision", "stale session", "inbox", "subagent lifecycle", "task lease", "guard deny", "file drift", "dashboard"]
-tools: Read, Grep, Glob, Bash
+tools: ["Read", "Grep", "Glob", "Bash", "view_file", "read_file", "grep_search", "find_by_name", "run_command"]
 color: yellow
 ---
 

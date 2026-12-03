@@ -35,7 +35,7 @@ mode. It is a normal v2 envelope
 | `subject` | `"<machine>/<actor>"` |
 | `machine` | machine name — see resolution below |
 | `actor` | `ck_actor()`, the stable site id (unchanged) |
-| `host` | adapter identity `claude-code\|codex\|cli` — **unchanged**, NOT the machine name |
+| `host` | adapter identity `claude-code\|codex\|agy\|cli` — **unchanged**, NOT the machine name |
 | `caps` | object `k -> string \| true` (capabilities) |
 | `task` | current task/claim subject, or `null` |
 | `ttl_s` | liveness window in seconds (default 90) |

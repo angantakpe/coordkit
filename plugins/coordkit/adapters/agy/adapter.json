@@ -1,0 +1,9 @@
+{
+  "host": "agy",
+  "status": "shipped",
+  "runtime": "shared-shell",
+  "manifestPath": "../../.antigravity-plugin/plugin.json",
+  "hooksPath": "../../hooks.json",
+  "commandsPath": "../../skills",
+  "notes": "Antigravity lifecycle hooks are normalized into the shared CoordKit event contract."
+}

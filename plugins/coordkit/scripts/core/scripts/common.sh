@@ -106,7 +106,14 @@ ck_project_dir() {
 }
 
 ck_session_id() {
-  if ck_first_env COORDKIT_SESSION_ID CLAUDE_SESSION_ID CODEX_SESSION_ID; then return 0; fi
+  if ck_first_env COORDKIT_SESSION_ID; then return 0; fi
+  case "${COORDKIT_HOST:-}" in
+    claude|claude-code)
+      if ck_first_env CLAUDE_CODE_SESSION_ID CLAUDE_SESSION_ID; then return 0; fi ;;
+    codex)
+      if ck_first_env CODEX_SESSION_ID CODEX_THREAD_ID; then return 0; fi ;;
+  esac
+  if ck_first_env CLAUDE_CODE_SESSION_ID CLAUDE_SESSION_ID CODEX_SESSION_ID CODEX_THREAD_ID; then return 0; fi
   printf 'cli'
 }
 
@@ -231,15 +238,17 @@ ck_host() {
   case "$h" in
     claude|claude-code) printf 'claude-code'; return ;;
     codex)              printf 'codex'; return ;;
+    agy|antigravity)    printf 'agy'; return ;;
     cli)                printf 'cli'; return ;;
   esac
+  { [ -n "${CLAUDE_CODE_SESSION_ID:-}" ] || [ -n "${CLAUDE_SESSION_ID:-}" ]; } && { printf 'claude-code'; return; }
   [ -n "${CODEX_SESSION_ID:-}" ]  && { printf 'codex'; return; }
-  [ -n "${CLAUDE_SESSION_ID:-}" ] && { printf 'claude-code'; return; }
   # Claude Code hook payloads carry session_id on stdin and do not guarantee a
   # CLAUDE_SESSION_ID environment variable. Its plugin root is therefore the
   # reliable final adapter signal. Codex also exposes this compatibility name,
   # but the Codex wrapper above always sets COORDKIT_HOST first.
   [ -n "${CLAUDE_PLUGIN_ROOT:-}" ] && { printf 'claude-code'; return; }
+  [ -n "${CODEX_THREAD_ID:-}" ] && { printf 'codex'; return; }
   printf 'cli'
 }
 
@@ -284,6 +293,7 @@ ck_command_surface() { # <command-name> [host]
   case "$host" in
     claude|claude-code|claude_code) host="claude-code" ;;
     codex) host="codex" ;;
+    agy|antigravity) host="agy" ;;
     cli|shell) host="cli" ;;
     *) host="cli" ;;
   esac

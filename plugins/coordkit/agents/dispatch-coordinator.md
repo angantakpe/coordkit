@@ -4,7 +4,7 @@ description: Convert an approved work graph and current CoordKit state into conf
 role_type: orchestration
 lifecycle_stage: dispatch
 routing_keywords: ["dispatch", "assign workers", "spawn agents", "claims", "ownership", "parallel execution", "task board", "active sessions"]
-tools: Read, Grep, Glob, Bash
+tools: ["Read", "Grep", "Glob", "Bash", "view_file", "read_file", "grep_search", "find_by_name", "run_command"]
 color: cyan
 ---
 

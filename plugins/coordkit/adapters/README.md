@@ -14,6 +14,8 @@ Adapter status in this repository:
   manifest and hook wiring.
 - `codex/` - shipped adapter, backed by `.codex-plugin/plugin.json`, Codex
   lifecycle hooks, and the bundled `$coordkit` skill.
+- `agy/` - native Antigravity CLI adapter using the plugin-root `hooks.json`,
+  the Antigravity manifest, and the bundled `/coordkit` skill.
 
 These adapter directories are intentionally small. They exist to keep host-
 specific packaging separate from the shared runtime, and to make future host

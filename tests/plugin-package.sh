@@ -12,7 +12,29 @@ jq -e 'has("hooks") | not' "$MANIFEST" >/dev/null
 jq -e '.skills == "./skills/"' "$MANIFEST" >/dev/null
 PLUGIN_VERSION="$(jq -r '.version' "$MANIFEST")"
 test "$PLUGIN_VERSION" = "$(jq -r '.version' "$PLUGIN/.claude-plugin/plugin.json")"
+test "$PLUGIN_VERSION" = "$(jq -r '.version' "$PLUGIN/.antigravity-plugin/plugin.json")"
 test -f "$HOOKS"
+# Antigravity discovers a separate hook group at the plugin root. Startup
+# and invocation callbacks are flat; tool callbacks require matcher groups.
+jq -e '
+  .coordkit | .enabled == true
+  and any(.SessionStart[]; .command == "bash ./adapters/agy/hook.sh session-start")
+  and any(.PreInvocation[]; .command == "bash ./adapters/agy/hook.sh prompt-submit")
+  and any(.PreToolUse[]; (.matcher | contains("edit_file")) and
+    any(.hooks[]; .command == "bash ./adapters/agy/hook.sh pretool"))
+  and any(.PostToolUse[]; (.matcher | contains("read_file")) and
+    any(.hooks[]; .command == "bash ./adapters/agy/hook.sh posttool"))
+' "$PLUGIN/hooks.json" >/dev/null
+test -f "$PLUGIN/adapters/agy/hook.sh"
+# The shared agent loader also accepts comma-separated tool names. Agy skips
+# those definitions, so check the portable list representation at packaging time.
+for definition in "$PLUGIN"/agents/*.md; do
+  [ "${definition##*/}" = CLAUDE.local.md ] && continue
+  sed -n 's/^tools: //p' "$definition" | jq -se '
+    length == 1 and (.[0] | type == "array" and
+    (index("Read") != null and index("read_file") != null))
+  ' >/dev/null
+done
 jq -e '
   .hooks.PreToolUse[].hooks[].command
   | test("\\$\\{COORDKIT_PLUGIN_ROOT:-\\$\\{PLUGIN_ROOT:-\\$\\{CLAUDE_PLUGIN_ROOT\\}\\}\\}")
@@ -31,7 +53,9 @@ test ! -e "$PLUGIN/monitors"
 test -x "$PLUGIN/adapters/hook.sh"
 test -x "$PLUGIN/scripts/repo-memory-gate.sh"
 test -x "$PLUGIN/scripts/agent-runtime.py"
-test -x "$PLUGIN/bin/coordkit-subagent-statusline"
+test -f "$PLUGIN/hooks/subagent-row.ts"
+jq -e '.modules == ["./subagent-row.ts"]' "$PLUGIN/hooks/mods.json" >/dev/null
+test ! -e "$PLUGIN/settings.json"
 # Since "collapse duplicate coordkit wrappers", plugins/coordkit/scripts/*.sh
 # are thin delegating wrappers (not literal copies) around
 # plugins/coordkit/scripts/core/scripts/*.sh — only non-.sh runtime files
@@ -147,7 +171,7 @@ for protocol in "$PLUGIN/protocol"/*; do
 done
 COORDKIT_PLUGIN_ROOT="$PLUGIN" "$PLUGIN/bin/cobus" swarm --help >/dev/null
 test -f "$PLUGIN/skills/agent-orchestrator/SKILL.md"
-test "$(find "$PLUGIN/agents" -maxdepth 1 -name '*.md' | wc -l)" -eq 10
+test "$(find "$PLUGIN/agents" -maxdepth 1 -name '*.md' ! -name 'CLAUDE.local.md' | wc -l)" -eq 10
 test -f "$PLUGIN/agents/work-graph-planner.md"
 test -f "$PLUGIN/agents/goal-verifier.md"
 test -f "$PLUGIN/agents/transport-reliability-debugger.md"

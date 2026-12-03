@@ -1,6 +1,6 @@
 # CoordKit
 
-CoordKit coordinates concurrent Claude Code and Codex sessions working in the
+CoordKit coordinates concurrent Claude Code, Codex, and Antigravity CLI sessions working in the
 same repository. It tracks live sessions and file claims, warns about overlapping
 edits, and keeps tasks, decisions and handoff notes in a shared append-only
 ledger. Local coordination is the default; Git and an authenticated relay are
@@ -8,10 +8,13 @@ optional ways to share events across machines.
 
 ## Start using the plugin
 
-After installing `coordkit@coordkit`, start a new host session. In Codex, open
-`/hooks` and review the command hooks before approving them. Run `/bus` in Claude
-Code or `$coordkit bus` in Codex to inspect the current sessions. Use `/ctx` or
-`$coordkit` for the task board and shared context.
+Install `coordkit@coordkit` in Claude Code or Codex. In Antigravity CLI, run
+`agy plugin install ./plugins/coordkit` from a CoordKit checkout. Start a new
+session in the target repository. In Codex, review the command hooks in `/hooks`.
+
+Run `/bus` in Claude Code, `$coordkit bus` in Codex, or `/coordkit bus` in
+Antigravity to see live peers. Use `/ctx`, `$coordkit`, or `/coordkit`,
+respectively, to see the shared task board and recent decisions.
 
 The default mode warns about collisions and allows edits. Guard mode is opt-in:
 it can reject supported edits when a file changed since the session last read

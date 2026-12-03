@@ -1,7 +1,7 @@
 {
   "name": "coordkit",
-  "version": "5.3.2",
-  "description": "Coordinate concurrent Codex and Claude Code sessions with a shared bus, ledger, anti-clobber guard, and optional cross-machine relay.",
+  "version": "5.4.0",
+  "description": "Coordinate concurrent Codex, Claude Code, and Antigravity CLI sessions with a shared bus, ledger, anti-clobber guard, and optional cross-machine relay.",
   "author": {
     "name": "codehornets",
     "email": "codehornets@gmail.com",

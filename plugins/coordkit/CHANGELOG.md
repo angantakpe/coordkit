@@ -2,7 +2,7 @@
 
 All notable changes to **coordkit** are documented here. This project follows
 [Semantic Versioning](https://semver.org/). The plugin `version` field in
-the Claude and Codex plugin manifests is the canonical tooling-version axis.
+the three host plugin manifests is the canonical tooling-version axis.
 
 coordguard used to be a separate plugin on its own version axis; as of 3.0.0 its
 enforcement logic is merged in here. It shipped one further release, 2.0.0, as
@@ -15,6 +15,21 @@ Its historical entries are no longer on disk but remain in git history
 merged into coordkit the same way coordguard was at 3.0.0. Its historical
 entries are no longer on disk but remain in git history
 (`git log -- plugins/skillkit/`).
+
+## 5.4.0
+
+- Draw Claude Code subagent rows with a mod (`hooks/mods.json`) instead of the
+  deprecated `subagentStatusLine` plugin setting. Codex still reads only
+  `hooks/hooks.json`.
+- Add an Antigravity CLI adapter. Agy conversations share repository presence,
+  the task board, messages, and file-collision checks with Claude Code and Codex.
+- Add `/coordkit` for Antigravity. Address peers with `cobus msg host:agy`,
+  `host:codex`, or `host:claude-code`. Messages carry the sender's session
+  prefix so recipients can reply directly.
+- Use the same nanosecond timestamps for individual and batched file checks.
+  This prevents guard mode from rejecting an unchanged file on Ubuntu 26.04.
+- Preserve the agent catalog on checkouts with contributor-local instructions,
+  and expose the dashboard and guard commands through the shared CLI.
 
 ## 5.3.2
 

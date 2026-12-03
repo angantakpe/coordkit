@@ -1,4 +1,4 @@
-.PHONY: help claude codex test test-fast test-all
+.PHONY: help claude codex agy test test-fast test-all
 
 .DEFAULT_GOAL := help
 
@@ -10,6 +10,9 @@ claude:
 
 codex:
 	codex
+
+agy:
+	agy
 
 test:
 	@test -n "$(TESTS)" || { printf '%s\n' 'Choose focused tests: make test TESTS="tests/plugin-package.sh" (or explicitly use make test-all).' >&2; exit 2; }

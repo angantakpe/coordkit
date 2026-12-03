@@ -1,0 +1,50 @@
+{
+  "coordkit": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "bash ./adapters/agy/hook.sh session-start",
+        "timeout": 10
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "bash ./adapters/agy/hook.sh prompt-submit",
+        "timeout": 10
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file|read_file|write_to_file|replace_file_content|multi_replace_file_content|view_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ./adapters/agy/hook.sh pretool",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file|read_file|write_to_file|replace_file_content|multi_replace_file_content|view_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ./adapters/agy/hook.sh posttool",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "bash ./adapters/agy/hook.sh session-end",
+        "timeout": 5
+      }
+    ]
+  }
+}

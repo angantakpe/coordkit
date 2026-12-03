@@ -4,7 +4,7 @@ description: Execute one claimed implementation slice inside an explicit write s
 role_type: orchestration
 lifecycle_stage: execution
 routing_keywords: ["implement task", "execute slice", "worker", "claimed task", "bounded change", "write scope", "unit test", "handoff"]
-tools: Read, Write, Edit, Bash, Grep, Glob
+tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob", "view_file", "read_file", "write_to_file", "write_file", "replace_file_content", "multi_replace_file_content", "edit_file", "run_command", "grep_search", "find_by_name"]
 color: green
 ---
 

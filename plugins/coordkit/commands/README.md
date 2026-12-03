@@ -13,8 +13,8 @@ should stay aligned with the core package.
 - Shared behavior belongs in the core package, not in adapter readmes or skill
   docs.
 - Claude Code can surface these files as slash commands.
-- Codex and future hosts should expose the same intents through their own thin
-  wrappers or skill surfaces.
+- Codex exposes the shared intents through `$coordkit`. Antigravity CLI uses
+  `/coordkit`, for example `/coordkit bus` or `/coordkit claim <subject>`.
 
 ## Command intents
 

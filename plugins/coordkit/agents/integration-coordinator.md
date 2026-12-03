@@ -4,7 +4,7 @@ description: Integrate completed worker slices, reconcile shared contracts and c
 role_type: orchestration
 lifecycle_stage: integration
 routing_keywords: ["integrate", "merge worker results", "resolve conflicts", "cross component", "combined changes", "contract compatibility", "integration test"]
-tools: Read, Write, Edit, Bash, Grep, Glob
+tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob", "view_file", "read_file", "write_to_file", "write_file", "replace_file_content", "multi_replace_file_content", "edit_file", "run_command", "grep_search", "find_by_name"]
 color: orange
 ---
 

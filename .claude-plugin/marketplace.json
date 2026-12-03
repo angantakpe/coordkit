@@ -5,13 +5,13 @@
     "name": "codehornets",
     "email": "codehornets@gmail.com"
   },
-  "description": "Multi-host coding-agent coordination with shipped Claude Code and Codex adapters, a shared bus and ledger, an authenticated replayable relay, and an opt-in hard anti-clobber guard.",
+  "description": "Multi-host coding-agent coordination with shipped Claude Code, Codex, and Antigravity CLI adapters, a shared bus and ledger, an authenticated replayable relay, and an opt-in hard anti-clobber guard.",
   "plugins": [
     {
       "name": "coordkit",
       "source": "./plugins/coordkit",
-      "description": "Claude Code and Codex coordination bus, durable shared ledger, host-attributed collision warnings, authenticated relay replay, skill workflows, and opt-in hard anti-clobber enforcement. Warn-only by default.",
-      "version": "5.3.2",
+      "description": "Claude Code, Codex, and Antigravity CLI coordination bus, durable shared ledger, host-attributed collision warnings, authenticated relay replay, skill workflows, and opt-in hard anti-clobber enforcement. Warn-only by default.",
+      "version": "5.4.0",
       "author": {
         "name": "codehornets",
         "email": "codehornets@gmail.com"

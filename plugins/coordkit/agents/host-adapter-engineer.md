@@ -4,7 +4,7 @@ description: Design, repair, or verify a CoordKit host adapter from plugin packa
 role_type: system
 lifecycle_stage: execution
 routing_keywords: ["host adapter", "codex", "claude code", "plugin manifest", "hook payload", "lifecycle event", "session start", "tool translation", "subagent start", "packaging"]
-tools: Read, Write, Edit, Bash, Grep, Glob
+tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob", "view_file", "read_file", "write_to_file", "write_file", "replace_file_content", "multi_replace_file_content", "edit_file", "run_command", "grep_search", "find_by_name"]
 color: green
 ---
 

@@ -69,7 +69,7 @@ Dispatch matches on three things, resolved identically to `cobus heartbeat`
 
 `cobus dispatch whoami` prints what the matcher will use on this box. Note
 `COORDKIT_HOST` is **not** the machine name — it is the host *adapter*
-identity (`claude-code`/`codex`/`cli`) that the envelope's `host` field
+identity (`claude-code`/`codex`/`agy`/`cli`) that the envelope's `host` field
 already carries; the machine name is a separate axis.
 
 ### Selector matching

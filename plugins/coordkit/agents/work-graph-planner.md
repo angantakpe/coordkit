@@ -4,7 +4,7 @@ description: Decompose a goal into a dependency-aware work graph with bounded wr
 role_type: orchestration
 lifecycle_stage: planning
 routing_keywords: ["plan", "decompose", "work graph", "dependencies", "parallel tasks", "acceptance criteria", "write scopes", "critical path"]
-tools: Read, Grep, Glob, Bash
+tools: ["Read", "Grep", "Glob", "Bash", "view_file", "read_file", "grep_search", "find_by_name", "run_command"]
 color: blue
 ---
 

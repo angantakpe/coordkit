@@ -240,7 +240,10 @@ def load_catalog(agents_dir: Path) -> dict[str, Any]:
         raise AgentDefinitionError(f"agent directory does not exist: {agents_dir}")
 
     plugin_root = agents_dir.parent
-    agents = [load_agent(path, plugin_root) for path in sorted(agents_dir.glob("*.md"))]
+    definition_paths = (
+        path for path in sorted(agents_dir.glob("*.md")) if path.name != "CLAUDE.local.md"
+    )
+    agents = [load_agent(path, plugin_root) for path in definition_paths]
     if not agents:
         raise AgentDefinitionError(f"no Markdown agent definitions found in {agents_dir}")
 
