@@ -73,8 +73,12 @@ def validate_manifest_paths(plugin: Path, manifest: dict[str, Any]) -> None:
         "lspServers": manifest.get("lspServers"),
     }
     for field, reference in file_fields.items():
-        if reference is not None:
-            resolve_inside(plugin, reference, f"manifest {field}", kind="file")
+        if reference is None:
+            continue
+        # Claude Code also takes a list of hook files, such as one naming mods.
+        references = reference if field == "hooks" and isinstance(reference, list) and reference else [reference]
+        for item in references:
+            resolve_inside(plugin, item, f"manifest {field}", kind="file")
 
     experimental = manifest.get("experimental", {})
     if experimental:
@@ -151,7 +155,6 @@ def validate_executables(plugin: Path) -> None:
         "adapters/hook.sh",
         "scripts/repo-memory-gate.sh",
         "scripts/agent-runtime.py",
-        "bin/coordkit-subagent-statusline",
     )
     for relative in entrypoints:
         path = plugin / relative

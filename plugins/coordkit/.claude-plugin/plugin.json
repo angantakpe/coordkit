@@ -22,7 +22,10 @@
     "./agents/transport-reliability-debugger.md",
     "./agents/work-graph-planner.md"
   ],
-  "hooks": "./hooks/hooks.json",
+  "hooks": [
+    "./hooks/hooks.json",
+    "./hooks/mods.json"
+  ],
   "mcpServers": "./.mcp.json",
   "lspServers": "./.lsp.json",
   "keywords": [

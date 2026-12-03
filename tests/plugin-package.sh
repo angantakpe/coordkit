@@ -53,7 +53,9 @@ test ! -e "$PLUGIN/monitors"
 test -x "$PLUGIN/adapters/hook.sh"
 test -x "$PLUGIN/scripts/repo-memory-gate.sh"
 test -x "$PLUGIN/scripts/agent-runtime.py"
-test -x "$PLUGIN/bin/coordkit-subagent-statusline"
+test -f "$PLUGIN/hooks/subagent-row.ts"
+jq -e '.modules == ["./subagent-row.ts"]' "$PLUGIN/hooks/mods.json" >/dev/null
+test ! -e "$PLUGIN/settings.json"
 # Since "collapse duplicate coordkit wrappers", plugins/coordkit/scripts/*.sh
 # are thin delegating wrappers (not literal copies) around
 # plugins/coordkit/scripts/core/scripts/*.sh — only non-.sh runtime files

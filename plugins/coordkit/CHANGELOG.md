@@ -18,6 +18,9 @@ entries are no longer on disk but remain in git history
 
 ## 5.4.0
 
+- Draw Claude Code subagent rows with a mod (`hooks/mods.json`) instead of the
+  deprecated `subagentStatusLine` plugin setting. Codex still reads only
+  `hooks/hooks.json`.
 - Add an Antigravity CLI adapter. Agy conversations share repository presence,
   the task board, messages, and file-collision checks with Claude Code and Codex.
 - Add `/coordkit` for Antigravity. Address peers with `cobus msg host:agy`,
