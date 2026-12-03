@@ -68,6 +68,8 @@ def select_tests(paths):
                 selected.add("tests/command-registry.sh")
             elif "/templates/" in path:
                 selected.update(("tests/config-init.sh", "tests/context-config.sh"))
+            elif "/hooks/" in path and (name.startswith("subagent-row") or name == "mods.json"):
+                selected.add("tests/subagent-row.sh")
             elif "/hooks/" in path:
                 selected.add("tests/codex-adapter.sh")
             elif "/bin/" in path:
